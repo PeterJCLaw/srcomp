@@ -24,6 +24,7 @@ except ImportError:
         "Using pure-python PyYAML (without libyaml). "
         "srcomp reads many YAML files, this is liable to be very slow. "
         "Installing libyaml is highly recommended.",
+        stacklevel=2,
     )
 
 
