@@ -5,9 +5,13 @@ import tempfile
 import unittest
 from collections.abc import Iterator
 from pathlib import Path
-from typing import ClassVar
+from typing import Any, ClassVar
+from unittest import mock
 
+from sr.comp import yaml_loader
 from sr.comp.comp import load_scorer, SRComp
+from sr.comp.match_period import MatchType
+from sr.comp.winners import Award
 
 DUMMY_PATH = os.path.dirname(os.path.abspath(__file__)) + '/dummy'
 
@@ -36,6 +40,35 @@ class CompTests(unittest.TestCase):
         self.assertIsNotNone(self.srcomp_instance.arenas)
         self.assertIsNotNone(self.srcomp_instance.corners)
         self.assertIsInstance(self.srcomp_instance.awards, dict)
+
+    def test_league_only(self) -> None:
+        load = yaml_loader.load
+
+        def league_only(path: Path) -> Any:
+            config = load(path)
+            if path.name == 'schedule.yaml':
+                config['knockout'] = {'scheduler': 'none'}
+                config['match_periods']['knockout'] = []
+            return config
+
+        with mock.patch.object(yaml_loader, 'load', side_effect=league_only):
+            comp = SRComp(DUMMY_PATH)
+
+        schedule = comp.schedule
+        regular = self.srcomp_instance.schedule
+        league = [
+            slot
+            for slot in regular.matches
+            if all(match.type == MatchType.league for match in slot.values())
+        ]
+        self.assertEqual(schedule.matches, league)
+        self.assertTrue(schedule.matches)
+        self.assertTrue(all(p.type == MatchType.league for p in schedule.match_periods))
+        self.assertEqual([], schedule.knockout_rounds)
+        self.assertEqual([], schedule.knockout_brackets)
+        self.assertIsNone(schedule.final_match)
+        self.assertNotIn(Award.first, comp.awards)
+        self.assertIn(Award.committee, comp.awards)
 
     def test_timezone(self) -> None:
         # Test that one can get the timezone from the dummy state

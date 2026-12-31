@@ -24,6 +24,22 @@ end time.
 can be scheduled to *start* rather then *finish*.
 
 
+League-only competitions
+------------------------
+
+To run just the imported league matches, use this setting in
+``schedule.yaml`` and set ``match_periods.knockout`` to an empty list.
+
+.. code-block:: yaml
+
+   knockout:
+     scheduler: none
+
+The schedule has no knockout rounds, final or tiebreaker. Rookie and
+explicit awards remain available. No podium awards are inferred from
+the last league match.
+
+
 Delays
 ------
 

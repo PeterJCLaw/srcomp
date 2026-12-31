@@ -147,6 +147,9 @@ class MatchSchedule:
 
         knockout_config = modernise_knockout_config_if_needed(y['knockout'])
 
+        if knockout_config['scheduler'] == 'none':
+            return schedule
+
         k: BaseKnockoutScheduler[Any]
         if knockout_config['scheduler'] == 'static':
             k = StaticScheduler(
@@ -226,7 +229,7 @@ class MatchSchedule:
         for the competition.
         """
 
-        self.knockout_brackets: Sequence[KnockoutBracket]
+        self.knockout_brackets: Sequence[KnockoutBracket] = []
         """
         A list of brackets which make up the knockout.
 
@@ -556,13 +559,17 @@ class MatchSchedule:
         return len(self.matches)
 
     @property
-    def final_match(self) -> Match:
+    def final_match(self) -> Match | None:
         """
         Get the :class:`.Match` for the last match of the competition.
 
         This is the info for the 'finals' of the competition (i.e: the
         last of the knockout matches) unless there is a tiebreaker.
+        A league-only competition has no final.
         """
+        if not self.knockout_rounds:
+            return None
+
         last_match_slot = self.matches[-1]
         last_matches = list(last_match_slot.values())
         assert len(last_matches) == 1, last_match_slot

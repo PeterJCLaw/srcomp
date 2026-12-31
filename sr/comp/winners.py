@@ -123,7 +123,7 @@ def _compute_explicit_awards(path: Path, teams: Mapping[TLA, Team]) -> Winners:
 
 def compute_awards(
     scores: Scores,
-    final_match: Match,
+    final_match: Match | None,
     teams: Mapping[TLA, Team],
     path: Path | None = None,
 ) -> Winners:
@@ -140,7 +140,8 @@ def compute_awards(
     """
 
     awards: dict[Award, list[TLA]] = {}
-    awards.update(_compute_main_awards(scores, final_match))
+    if final_match is not None:
+        awards.update(_compute_main_awards(scores, final_match))
     awards.update(_compute_rookie_award(scores, teams))
     if path is not None:
         awards.update(_compute_explicit_awards(path, teams))

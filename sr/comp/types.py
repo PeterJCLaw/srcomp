@@ -312,6 +312,10 @@ class ScheduleAutomaticKnockoutData(TypedDict, _BracketsMixin):
     single_arena: KnockoutSingleArenaData
 
 
+class ScheduleNoKnockoutData(TypedDict, _BracketsMixin):
+    scheduler: Literal['none']
+
+
 class ScheduleStaticKnockoutData(TypedDict, _BracketsMixin):
     scheduler: Literal['static']
 
@@ -324,6 +328,7 @@ class ScheduleStructuredKnockoutData(TypedDict, _BracketsMixin):
 
 ScheduleKnockoutData = Union[
     ScheduleAutomaticKnockoutData,
+    ScheduleNoKnockoutData,
     ScheduleStaticKnockoutData,
     ScheduleStructuredKnockoutData,
 ]
